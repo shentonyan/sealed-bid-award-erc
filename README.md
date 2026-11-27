@@ -36,8 +36,8 @@ the task.
 
 > **Status.** Submitted to [ethereum/ERCs as PR #2114](https://github.com/ethereum/ERCs/pull/2114)
 > with specification status `Draft`. Editor associate abcoathup assigned **ERC-8469** on
-> 2026-10-27. The 2026-11-28 review-closure changes are prepared locally; upstream review
-> and merge remain pending. `erc/` mirrors the submission.
+> 2026-10-27. The 2026-11-28 review-closure changes are included in the upstream PR;
+> upstream review and merge remain pending. `erc/` mirrors the submission.
 
 ## What it specifies
 
@@ -246,6 +246,10 @@ Any errors in how these ideas were carried into the spec and code are the author
 Discussion of the design belongs in the
 [Magicians thread](https://ethereum-magicians.org/t/erc-8469-sealed-bid-award-mechanism-for-task-tenders/29814).
 Issues and pull requests for the code, tests and proof are welcome here.
+
+## AI collaboration
+
+The 2026-11-28 review-closure edits and submission conformance check were prepared with AI assistance from Qoder session assistant (HungerG), under the direction of @shentonyan. The proposal and publication remain the author's.
 
 ## Star history
 

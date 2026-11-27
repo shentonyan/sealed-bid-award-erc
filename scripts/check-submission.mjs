@@ -94,8 +94,11 @@ for (const destination of destinations) {
     continue;
   }
   relativeLinks++;
-  const pathname = destination.split(/[?#]/, 1)[0];
+  let pathname = destination.split(/[?#]/, 1)[0];
   if (upstreamEipLinks.has(pathname)) continue;
+  if (pathname.startsWith("../assets/eip-8469/")) {
+    pathname = pathname.replace("../assets/eip-8469/", "../assets/erc-8469/");
+  }
 
   let decoded;
   try {
