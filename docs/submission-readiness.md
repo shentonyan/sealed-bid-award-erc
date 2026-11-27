@@ -23,12 +23,15 @@ custody behavior, funds flow or golden-vector content.
 - The YAML description is a full sentence, API is expanded at first body use, and
   the ERC uses American spelling. The IAwardMechanism comments say seven conditions.
 - Per the upstream editor's request, the submission asset directory is renamed to
-  `assets/erc-8469/`. ERC links, README references and the local mirror use the new
-  path. `erc/erc-8469.md` remains the local mirror.
+  `assets/erc-8469/`. README references use that source path. The ERC's attachment
+  links use `assets/eip-8469/`, matching the upstream Jekyll merge that renames ERC
+  asset directories for publication; the offline local check resolves those links
+  to the `assets/erc-8469/` mirror. `erc/erc-8469.md` remains the local mirror.
 - `scripts/check-submission.mjs` and `npm run check:submission` deterministically
   check source/asset equality (excluding adapters), vector equality, relative
-  Markdown links and absence of the retired asset directory. The check is offline,
-  uses an explicit upstream-EIP allowlist, and runs both in `npm test` and CI.
+  Markdown links (including the website asset-path alias) and absence of the retired
+  asset directory. The check is offline, uses an explicit upstream-EIP allowlist,
+  and runs both in `npm test` and CI.
 
 Validation evidence:
 
@@ -43,14 +46,16 @@ Validation evidence:
   counterexample.
 - `npm ci` reported 3 vulnerabilities in the existing locked dependency tree
   (1 low, 2 high). No dependency upgrade or audit fix was run.
+- Reference CI run `46046192603` passed all Lean, EVM and Foundry jobs at
+  `5bc91f5`. Upstream PR CI run `46046211194` passed all six jobs at `634e67b`,
+  including EIP Validator and full-site HTMLProofer.
 
 No unresolved review-blocking semantic choice was needed for this slice. The ERC
 still leaves integration-specific choices open: the concrete burn address and any
 indirect recovery paths, the content descriptor/registry schema, and capacity
 registry and operator-identity design. The reference tender checks only the
 on-chain slash-recipient conditions it can enforce; it cannot infer indirect
-recoverability. Upstream PR CI and built-site validation remain pending because
-this branch was not pushed.
+recoverability. Upstream review and merge remain pending.
 
 ## Capacity review follow-up — 2026-10-29
 
@@ -162,6 +167,11 @@ Upstream run 40212331301 confirmed that HTMLProofer and DNS Validator passed for
 that attachment-path fix. A separate local `markdownlint-cli2` run with the
 upstream configuration found two missing blank lines before citation fences;
 those were corrected. Number assignment removed the filename gate, and the
-editor's 2026-11-27 request superseded the earlier asset-path workaround with
-`assets/erc-8469/`. Local links and checks use that layout; upstream built-site
-validation remains pending after the PR update.
+editor's 2026-11-27 request moved the source assets to `assets/erc-8469/`.
+
+The first numbered-site run (`46042532939`) reproduced the six attachment failures
+because the proposal still linked to the source directory name. The final proposal
+keeps the requested `assets/erc-8469/` source directory but links to the published
+`assets/eip-8469/` paths. The local offline check explicitly maps that publication
+alias to the source mirror. Upstream run `46046211194` passed the full-site
+HTMLProofer and every other PR check.
