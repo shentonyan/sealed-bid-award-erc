@@ -36,7 +36,8 @@ the task.
 
 > **Status.** Submitted to [ethereum/ERCs as PR #2114](https://github.com/ethereum/ERCs/pull/2114)
 > with specification status `Draft`. Editor associate abcoathup assigned **ERC-8469** on
-> 2026-10-27. The proposal is awaiting review and merge; `erc/` mirrors the submission.
+> 2026-10-27. The 2026-11-28 review-closure changes are prepared locally; upstream review
+> and merge remain pending. `erc/` mirrors the submission.
 
 ## What it specifies
 
@@ -128,10 +129,11 @@ does not extend the single-tender truthfulness result to joint multi-tender stra
 
 ## What is checked, and where
 
-Every push runs all three in [CI](.github/workflows/ci.yml).
+Every push runs these checks in [CI](.github/workflows/ci.yml).
 
 | Check | What it covers |
 | --- | --- |
+| `npm run check:submission` | Submitted assets match `src/` (excluding adapters), award vectors match `vectors/`, relative Markdown links resolve locally or through the explicit upstream allowlist, and the retired asset path is absent |
 | `npm test` | Golden vectors for all four rules; the seven `award` conditions over an exhaustive 3-bidder grid; Vickrey dominance and posted-price acceptance dominance by brute force; the fixed-reward counterexample; false-name bids (uniform-price is exploitable with two addresses, single-unit Vickrey is not); the full tender lifecycle, including integration-profile checks; both ERC-8414 adapters end to end; concurrent tenders competing for one slot, admission and reservation release |
 | `forge test` | The same lifecycle in Foundry, fuzzed monotonicity and truthfulness, and regression tests for the bidder cap, rejecting slash recipients, USDT-style bond tokens and commit-order tie-breaking; faulty mechanisms (a winner who never revealed, a winner above the reserve, a price below the winner's bid) and a mechanism whose code is swapped after opening |
 | `lean proofs/VickreyTruthful.lean` | Truthful bidding is weakly dominant under `award.vickrey`, for any reserve, any number of bidders in any commit order, and any deviation; no `sorry`, standard axioms only |
@@ -140,7 +142,7 @@ Every push runs all three in [CI](.github/workflows/ci.yml).
 ## Quick start
 
 ```bash
-npm ci && npm test                                   # no Foundry needed
+npm ci && npm test                                   # includes submission conformance; no Foundry needed
 git clone --depth 1 https://github.com/foundry-rs/forge-std lib/forge-std && forge test
 lean proofs/VickreyTruthful.lean                     # any Lean 4 toolchain; tested on v4.34.0
 lean proofs/IntegrationProfiles.lean
@@ -153,9 +155,10 @@ The same commands work in Windows PowerShell; run them one per line.
 | Path | What it is |
 | --- | --- |
 | [`erc/`](erc/) | The draft ERC text |
-| [`assets/eip-8469/`](assets/eip-8469/) | Exactly what goes into the ERCs PR: interfaces, reference contracts, test vectors |
+| [`assets/erc-8469/`](assets/erc-8469/) | Exactly what goes into the ERCs PR: interfaces, reference contracts, test vectors |
 | [`src/`](src/) | The same contracts as the working source, plus two ERC-8414 adapters in [`adapters/`](src/adapters/) |
 | [`vectors/`](vectors/) | Golden vectors: bids in commit order, reserve, units, expected award per rule |
+| [`scripts/`](scripts/) | Deterministic offline submission conformance checks |
 | [`test/`](test/) | Foundry and JS suites, and test-only mocks |
 | [`proofs/`](proofs/) | The Lean proofs and how to check them |
 | [`analysis/`](analysis/) | Scripts, results and charts for the commit–reveal analysis |

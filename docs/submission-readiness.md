@@ -1,5 +1,57 @@
 # ERC-8469 submission review
 
+## Review closure — 2026-11-28
+
+The `review/erc-8469-conformance` slice addresses the two blocking comments and the
+applicable non-blocking comments from 2026-11-27. It changes no ABI, pricing rule,
+custody behavior, funds flow or golden-vector content.
+
+- The Motivation now describes ERC-8183 as leaving bidding outside its standard,
+  with its informative example verifying an off-chain selection on-chain. Merged
+  [ERC-8414](https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8414.md) is named and linked; references
+  to the unmerged task-market draft are removed or genericized.
+- ERC-8183 `jobId` and token `tokenId` are documented as `uint256` identifiers that
+  are left-padded. RFC 2119 prohibitions use `MUST NOT`, and the Specification now
+  recommends `award.vickrey` by default for single-unit price-binding tenders.
+- Terms define Companion and admissible non-empty award. Payment-binding and
+  execution-binding are labeled (a) and (b). The tender nonce starts at zero and
+  hashes its pre-increment value; the reference `MAX_BIDDERS()` returns 256.
+- Payment denomination and content encoding/hash algorithm publication channels are
+  stated. Slash-recipient and zero-commitment requirements match the existing
+  Solidity behavior, and burn address is defined by non-recoverability. The
+  `EXTCODEHASH` citation links EIP-1052.
+- The YAML description is a full sentence, API is expanded at first body use, and
+  the ERC uses American spelling. The IAwardMechanism comments say seven conditions.
+- Per the upstream editor's request, the submission asset directory is renamed to
+  `assets/erc-8469/`. ERC links, README references and the local mirror use the new
+  path. `erc/erc-8469.md` remains the local mirror.
+- `scripts/check-submission.mjs` and `npm run check:submission` deterministically
+  check source/asset equality (excluding adapters), vector equality, relative
+  Markdown links and absence of the retired asset directory. The check is offline,
+  uses an explicit upstream-EIP allowlist, and runs both in `npm test` and CI.
+
+Validation evidence:
+
+- `npm ci` completed from the unchanged lockfile. `npm test` passed 1,075
+  JavaScript/EVM assertions and the submission conformance check.
+- `npm run check:submission` passed: 9 assets match source, award vectors match,
+  20 relative Markdown links resolve and the retired asset path is absent.
+- Foundry v1.10.1 passed all 30 tests, including fuzzing; no failures or skips.
+- Lean 4.34 checked both proof files with no `sorry`. Printed axioms are standard:
+  `propext`, `Classical.choice` and `Quot.sound` for Vickrey truthfulness;
+  `propext` and `Quot.sound` for posted-price dominance; none for the fixed-reward
+  counterexample.
+- `npm ci` reported 3 vulnerabilities in the existing locked dependency tree
+  (1 low, 2 high). No dependency upgrade or audit fix was run.
+
+No unresolved review-blocking semantic choice was needed for this slice. The ERC
+still leaves integration-specific choices open: the concrete burn address and any
+indirect recovery paths, the content descriptor/registry schema, and capacity
+registry and operator-identity design. The reference tender checks only the
+on-chain slash-recipient conditions it can enforce; it cannot infer indirect
+recoverability. Upstream PR CI and built-site validation remain pending because
+this branch was not pushed.
+
 ## Capacity review follow-up — 2026-10-29
 
 The response to ted0x's discussion post 21 adds capacity-dependent execution
@@ -23,9 +75,10 @@ after its checks; default behavior is retained. Source and submission assets mat
 
 Editor associate abcoathup assigned ERC-8469 in PR review comment 4384323800
 and supplied the updated forum URL in comment 4384333447. Both suggestions are
-applied: `eip: 8469`, `ERCS/erc-8469.md`, `assets/eip-8469/`, and the new
-`discussions-to` URL. The `created` date is the number-assignment date, 2026-10-27.
-The earlier notes below describe the pre-number submission history.
+applied: `eip: 8469`, `ERCS/erc-8469.md`, and the new `discussions-to` URL.
+The submission assets were subsequently moved to `assets/erc-8469/` at the
+editor's request on 2026-11-27. The `created` date is the number-assignment date,
+2026-10-27. The earlier notes below describe the pre-number submission history.
 
 ## Initial review — 2026-10-26
 
@@ -62,22 +115,24 @@ Revenue equivalence is not asserted for arbitrary plugins.
 
 ## Links and dependencies
 
-The upstream ERC corpus at submission preparation contains ERC-8183 but not the
-forum working drafts numbered 8195 and 8414. The normative submission describes
-those latter patterns generically, avoiding links to nonexistent proposal files.
-Their original discussion links remain in this repository's README.
+The upstream corpus contains ERC-8183 and merged ERC-8414. ERC-8414 is named and
+linked at first mention. The unmerged task-market proposal numbered 8195 is not
+linked; its composition pattern is described generically. Historical discussion
+links remain elsewhere in this repository.
 
 `requires: 20, 165` covers the bond-token and interface-detection requirements.
 ERC-8183 is informative composition context, not required to implement the companion.
-Source and submission assets are checked for equality, and every local Markdown
-link in the submission is checked against a present file or the upstream Git tree.
+The offline conformance check compares source and submission assets, checks vector
+equality, and validates relative Markdown links against present files or an explicit
+upstream-EIP allowlist without network access.
 
 ## Validation boundary
 
-JavaScript/EVM tests and both core-Lean proof files are run locally. Foundry fuzz
-tests run in repository CI. Lean proves the mathematical models; correspondence
-with Solidity is exercised on finite test grids, not proved for all executions.
-The ERC repository's own review and CI may request further editorial changes.
+JavaScript/EVM tests, Foundry fuzz tests and both core-Lean proof files are run
+locally for review closure and repeated in repository CI. Lean proves the
+mathematical models; correspondence with Solidity is exercised on finite test
+grids, not proved for all executions. The ERC repository's own review and CI may
+request further editorial changes.
 
 ## Submitted PR and upstream preflight
 
@@ -99,12 +154,14 @@ was never committed or submitted. Editor number assignment is still pending.
 
 The initial full-site HTMLProofer run reported six broken attachment links. The
 ERC website merge step renames `assets/erc-*` directories to `assets/eip-*`, but
-does not rewrite links in the proposal. The submitted assets and their links now
-use `assets/eip-draft_sealed_bid_award/` directly, so the same paths resolve in
-the repository and in the built website. No CI checks or workflow files changed.
+does not rewrite links in the proposal. The pre-number submission therefore used
+`assets/eip-draft_sealed_bid_award/` directly so the same paths resolved in the
+repository and the built website.
 
-Upstream run 40212331301 confirmed that HTMLProofer and DNS Validator pass for
-the attachment-path fix. The numeric-filename validator still requires editor
-action, requested in PR comment 6400244707. A separate local run of
-`markdownlint-cli2` with the upstream configuration found two missing blank lines
-before citation fences; those are corrected and the local Markdown run is clean.
+Upstream run 40212331301 confirmed that HTMLProofer and DNS Validator passed for
+that attachment-path fix. A separate local `markdownlint-cli2` run with the
+upstream configuration found two missing blank lines before citation fences;
+those were corrected. Number assignment removed the filename gate, and the
+editor's 2026-11-27 request superseded the earlier asset-path workaround with
+`assets/erc-8469/`. Local links and checks use that layout; upstream built-site
+validation remains pending after the PR update.
