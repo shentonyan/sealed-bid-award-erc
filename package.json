@@ -7,7 +7,8 @@
   },
   "scripts": {
     "compile": "node compile.js",
-    "test": "node compile.js && node test/mechanisms.test.js && node test/tender.test.js && node test/adapter8414.test.js && node test/awardThenMint.test.js && node test/capacity.test.js"
+    "update-vectors": "node compile.js && node test/mechanisms.test.js --update-vectors",
+    "test": "node --test test/award-vectors.test.js && node compile.js && node test/mechanisms.test.js && node test/tender.test.js && node test/adapter8414.test.js && node test/awardThenMint.test.js && node test/capacity.test.js"
   },
   "license": "CC0-1.0",
   "dependencies": {
