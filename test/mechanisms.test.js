@@ -3,8 +3,8 @@
 //   (4) unique winners, count <= units  (5) monotonicity  (6) ties to earlier commit
 // Plus, for Vickrey: truthful bidding is a dominant strategy (checked by brute force).
 const assert = require("assert");
-const fs = require("fs");
 const path = require("path");
+const { checkVectors, writeVectors } = require("./award-vectors");
 const { makeVM, DEPLOYER } = require("./harness");
 
 const A = (i) => "0x" + (0x2000 + i).toString(16).padStart(40, "0");
@@ -131,7 +131,9 @@ async function main() {
     }
     golden.push(record);
   }
-  fs.writeFileSync(path.join(__dirname, "..", "vectors", "award-vectors.json"), JSON.stringify(golden, null, 2));
+  const root = path.join(__dirname, "..");
+  if (process.argv.includes("--update-vectors")) writeVectors(root, golden);
+  checkVectors(root, golden);
 
   // Vickrey must refuse units != 1
   await assert.rejects(h.call(mech["award.vickrey"], "award", [[[A(1), 10n]], R, 2n]), /units must be 1/);

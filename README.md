@@ -130,6 +130,11 @@ does not extend the single-tender truthfulness result to joint multi-tender stra
 
 Every push runs all three in [CI](.github/workflows/ci.yml).
 
+`npm test` checks both the repository and ERC submission copies of
+`award-vectors.json` against the EVM-tested examples without rewriting either.
+After an intentional change to those examples, run `npm run update-vectors`
+and review both diffs before committing.
+
 | Check | What it covers |
 | --- | --- |
 | `npm test` | Golden vectors for all four rules; the seven `award` conditions over an exhaustive 3-bidder grid; Vickrey dominance and posted-price acceptance dominance by brute force; the fixed-reward counterexample; false-name bids (uniform-price is exploitable with two addresses, single-unit Vickrey is not); the full tender lifecycle, including integration-profile checks; both ERC-8414 adapters end to end; concurrent tenders competing for one slot, admission and reservation release |
